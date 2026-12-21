@@ -174,7 +174,7 @@ func (r *pdfRenderer) beginScene(s *ast.Section) error {
 func (r *pdfRenderer) BeginDualDialogue(d *ast.DualDialogue) error {
 	r.resetBodyBlockState()
 	r.dualSequential = false
-	r.dualMidY = 0
+	r.dualMaxY = 0
 	estimatedHeight := r.estimateDualDialogueHeight(d)
 	if estimatedHeight > r.usablePageHeight() {
 		r.recordBlockBegin(d)
@@ -188,6 +188,7 @@ func (r *pdfRenderer) BeginDualDialogue(d *ast.DualDialogue) error {
 	r.markChangeBegin(d)
 	r.inDualDialogue = true
 	r.dualSide = 0
+	r.dualParts = len(d.Parts)
 	r.dualStartY = r.pdf.GetY()
 	return nil
 }
@@ -202,8 +203,8 @@ func (r *pdfRenderer) EndDualDialogue(d *ast.DualDialogue) error {
 
 	// Set Y to the bottom of the taller column
 	endY := r.pdf.GetY()
-	if r.dualMidY > endY {
-		endY = r.dualMidY
+	if r.dualMaxY > endY {
+		endY = r.dualMaxY
 	}
 	r.pdf.SetY(endY)
 	r.pdf.SetLeftMargin(r.marginL)
@@ -238,22 +239,17 @@ func (r *pdfRenderer) BeginDialogue(d *ast.Dialogue) error {
 }
 
 func (r *pdfRenderer) beginDualDialogueSide(d *ast.Dialogue) error {
-	halfW := r.bodyW / 2
-	gap := 4.0 // mm gap between columns
-	colW := halfW - gap/2
-
-	var leftM, rightM float64
-	if r.dualSide == 0 {
-		// Left column
-		leftM = r.marginL
-		rightM = r.pageW - r.marginL - colW
-	} else {
-		// Right column: restore Y to start, shift to right half
-		r.dualMidY = r.pdf.GetY()
+	colW := dualColumnWidth(r.bodyW, pdfDualGap, r.dualParts)
+	if r.dualSide > 0 {
+		// Later column: remember how low the earlier ones reached, then
+		// restore Y to the start.
+		if y := r.pdf.GetY(); y > r.dualMaxY {
+			r.dualMaxY = y
+		}
 		r.pdf.SetY(r.dualStartY)
-		leftM = r.marginL + halfW + gap/2
-		rightM = r.marginR
 	}
+	leftM := r.marginL + float64(r.dualSide)*(colW+pdfDualGap)
+	rightM := r.pageW - leftM - colW
 
 	// Set margins before Ln so X resets to the correct column
 	r.pdf.SetLeftMargin(leftM)
@@ -289,16 +285,12 @@ func (r *pdfRenderer) beginDualDialogueSide(d *ast.Dialogue) error {
 }
 
 func (r *pdfRenderer) estimateDualDialogueHeight(d *ast.DualDialogue) float64 {
-	halfW := r.bodyW / 2
-	gap := 4.0
-	colW := halfW - gap/2
-
-	leftHeight := r.estimateDialogueHeight(d.Left, colW)
-	rightHeight := r.estimateDialogueHeight(d.Right, colW)
-	if rightHeight > leftHeight {
-		return rightHeight
+	colW := dualColumnWidth(r.bodyW, pdfDualGap, len(d.Parts))
+	var height float64
+	for _, part := range d.Parts {
+		height = max(height, r.estimateDialogueHeight(part, colW))
 	}
-	return leftHeight
+	return height
 }
 
 func (r *pdfRenderer) estimateDialogueHeight(d *ast.Dialogue, width float64) float64 {

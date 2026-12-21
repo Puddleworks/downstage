@@ -345,7 +345,7 @@ Hi.`))
 		t.Fatalf("expected dual dialogue, got %T", scene.Children[0])
 	}
 
-	tokens := extractTokens(dual.Right)
+	tokens := extractTokens(dual.Parts[1])
 	if len(tokens) != 1 {
 		t.Fatalf("expected one semantic token, got %d", len(tokens))
 	}

@@ -88,7 +88,9 @@ func Compute(doc *ast.Document, rt RuntimeOptions) Stats {
 					cs.DialogueWords += words
 				}
 			case *ast.DualDialogue:
-				walk([]ast.Node{n.Left, n.Right})
+				for _, part := range n.Parts {
+					walk([]ast.Node{part})
+				}
 			case *ast.StageDirection:
 				s.StageDirections++
 				w := countWords(plainText(n.Content))

@@ -46,8 +46,9 @@ func Walk(v Visitor, node Node) {
 		}
 
 	case *DualDialogue:
-		Walk(v, n.Left)
-		Walk(v, n.Right)
+		for _, part := range n.Parts {
+			Walk(v, part)
+		}
 
 	case *Dialogue:
 		walkInlines(v, n.ParentheticalInlines())

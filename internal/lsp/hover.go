@@ -55,10 +55,12 @@ func findCharNameInNode(n ast.Node, pos protocol.Position) string {
 
 	switch v := n.(type) {
 	case *ast.DualDialogue:
-		if name := findCharNameInNode(v.Left, pos); name != "" {
-			return name
+		for _, part := range v.Parts {
+			if name := findCharNameInNode(part, pos); name != "" {
+				return name
+			}
 		}
-		return findCharNameInNode(v.Right, pos)
+		return ""
 	case *ast.Dialogue:
 		r := v.NameRange()
 		if r.Start.Line == line && int(pos.Character) >= r.Start.Column && int(pos.Character) < r.End.Column {

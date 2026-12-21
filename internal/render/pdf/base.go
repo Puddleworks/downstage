@@ -52,9 +52,10 @@ type pdfBase struct {
 	// Dual dialogue state
 	inDualDialogue bool    // true when rendering inside a DualDialogue node
 	dualSequential bool    // true when a DualDialogue falls back to normal sequential rendering
-	dualSide       int     // 0 = left, 1 = right
+	dualSide       int     // column of the part being rendered, from 0
+	dualParts      int     // number of parts, one column each
 	dualStartY     float64 // Y position at start of dual dialogue
-	dualMidY       float64 // Y after left column, to compute max height
+	dualMaxY       float64 // lowest Y reached by the columns already rendered
 
 	// Buffered dialogue inline capture for custom pagination.
 	captureDialogueLine bool
@@ -1063,4 +1064,19 @@ func parentheticalPlainText(parenthetical string, inlines []ast.Inline) string {
 		paren = "(" + paren + ")"
 	}
 	return paren
+}
+
+// Gaps between dual-dialogue columns, in mm.
+const (
+	pdfDualGap       = 4.0
+	condensedDualGap = 3.0
+)
+
+// dualColumnWidth is the width of each of parts side-by-side columns that
+// share bodyW with gap between neighbours.
+func dualColumnWidth(bodyW, gap float64, parts int) float64 {
+	if parts < 1 {
+		parts = 1
+	}
+	return (bodyW - gap*float64(parts-1)) / float64(parts)
 }

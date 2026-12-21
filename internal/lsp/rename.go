@@ -260,10 +260,12 @@ func findCueInNode(n ast.Node, pos protocol.Position) (string, token.Range) {
 	line := int(pos.Line)
 	switch v := n.(type) {
 	case *ast.DualDialogue:
-		if name, r := findCueInNode(v.Left, pos); name != "" {
-			return name, r
+		for _, part := range v.Parts {
+			if name, r := findCueInNode(part, pos); name != "" {
+				return name, r
+			}
 		}
-		return findCueInNode(v.Right, pos)
+		return "", token.Range{}
 	case *ast.Dialogue:
 		r := v.NameRange()
 		if r.Start.Line == line && int(pos.Character) >= r.Start.Column && int(pos.Character) < r.End.Column {
@@ -330,11 +332,10 @@ func visitDialoguesInScope(doc *ast.Document, play *ast.Section, fn func(*ast.Di
 		case *ast.Dialogue:
 			fn(v)
 		case *ast.DualDialogue:
-			if v.Left != nil {
-				walk(v.Left)
-			}
-			if v.Right != nil {
-				walk(v.Right)
+			for _, part := range v.Parts {
+				if part != nil {
+					walk(part)
+				}
 			}
 		case *ast.Song:
 			for _, child := range v.Content {

@@ -147,18 +147,20 @@ func TestComputeDocumentSymbols_DualDialogueInSection(t *testing.T) {
 				Title: "Scene 1",
 				Children: []ast.Node{
 					&ast.DualDialogue{
-						Left: &ast.Dialogue{
-							Character: "ROMEO",
-							Range: token.Range{
-								Start: token.Position{Line: 3, Column: 0},
-								End:   token.Position{Line: 4, Column: 0},
+						Parts: []*ast.Dialogue{
+							{
+								Character: "ROMEO",
+								Range: token.Range{
+									Start: token.Position{Line: 3, Column: 0},
+									End:   token.Position{Line: 4, Column: 0},
+								},
 							},
-						},
-						Right: &ast.Dialogue{
-							Character: "JULIET",
-							Range: token.Range{
-								Start: token.Position{Line: 5, Column: 0},
-								End:   token.Position{Line: 6, Column: 0},
+							{
+								Character: "JULIET",
+								Range: token.Range{
+									Start: token.Position{Line: 5, Column: 0},
+									End:   token.Position{Line: 6, Column: 0},
+								},
 							},
 						},
 						Range: token.Range{

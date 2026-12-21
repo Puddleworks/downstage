@@ -348,7 +348,7 @@ Rules:
 
 ### Dual Dialogue
 
-Dual dialogue marks two dialogue blocks for side-by-side rendering, representing simultaneous speech. Append ` ^` (space + caret) to the second character's name:
+Dual dialogue marks two or more dialogue blocks for side-by-side rendering, representing simultaneous speech. Append ` ^` (space + caret) to the name of every character after the first:
 
 ```
 BRICK
@@ -361,8 +361,9 @@ Screw retirement.
 Rules:
 
 - The `^` must be the last character on the character name line, preceded by a space.
-- Only the **second** character gets the `^`. The first character's block is normal dialogue.
-- The two blocks are rendered side-by-side (left and right columns).
+- The first character's block is normal dialogue. Every later block in the group gets the `^`.
+- Each `^`-marked block joins the group directly before it, so three or more blocks can run at once. A block without `^`, or any other element between blocks, ends the group.
+- The blocks are rendered side-by-side, one column per block, in source order.
 - Parentheticals, verse, and inline formatting work normally within dual dialogue.
 - Forced characters work with dual dialogue: `@narrator ^`
 - If a `^`-marked character has no preceding dialogue block to pair with, it is treated as regular dialogue.
@@ -375,6 +376,19 @@ We should go.
 
 JOE AND JANE ^
 We should go.
+```
+
+Three or more blocks, such as a round:
+
+```
+BETTY
+  Baskets for the needy
+
+LUANNE ^
+  Baskets for the poor
+
+CONNIE ^
+  Food enough for twenty
 ```
 
 ### Character Name Rules

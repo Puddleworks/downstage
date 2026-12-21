@@ -368,10 +368,11 @@ func (d *Dialogue) SetParentheticalInlines(inlines []Inline) {
 
 var _ Node = (*DualDialogue)(nil)
 
-// DualDialogue represents two dialogue blocks spoken simultaneously, rendered side-by-side.
+// DualDialogue represents two or more dialogue blocks spoken simultaneously,
+// rendered side-by-side, one column per part in source order. The first part
+// is an ordinary cue; each later part's cue is marked with ^.
 type DualDialogue struct {
-	Left  *Dialogue
-	Right *Dialogue
+	Parts []*Dialogue
 	Range token.Range
 }
 

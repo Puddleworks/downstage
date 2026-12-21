@@ -714,8 +714,10 @@ func TestBeginDualDialogueFallsBackToSequentialWhenTooTall(t *testing.T) {
 	}
 
 	dual := &ast.DualDialogue{
-		Left:  &ast.Dialogue{Character: "ALICE", Lines: lines},
-		Right: &ast.Dialogue{Character: "BOB", Lines: lines},
+		Parts: []*ast.Dialogue{
+			{Character: "ALICE", Lines: lines},
+			{Character: "BOB", Lines: lines},
+		},
 	}
 
 	require.NoError(t, r.BeginDualDialogue(dual))
@@ -733,8 +735,10 @@ func TestBeginCondensedDualDialogueFallsBackToSequentialWhenTooTall(t *testing.T
 	}
 
 	dual := &ast.DualDialogue{
-		Left:  &ast.Dialogue{Character: "ALICE", Lines: lines},
-		Right: &ast.Dialogue{Character: "BOB", Lines: lines},
+		Parts: []*ast.Dialogue{
+			{Character: "ALICE", Lines: lines},
+			{Character: "BOB", Lines: lines},
+		},
 	}
 
 	require.NoError(t, r.BeginDualDialogue(dual))
@@ -1094,4 +1098,62 @@ func TestPrepareDialogueLineMatchesRenderedWrapping(t *testing.T) {
 	for i, run := range rendered {
 		assert.Equal(t, line.wrappedText[i], dialogueRunsPlainText(run))
 	}
+}
+
+func TestDualColumnWidth(t *testing.T) {
+	assert.InDelta(t, 98.0, dualColumnWidth(200, 4, 2), 1e-9)
+	assert.InDelta(t, 64.0, dualColumnWidth(200, 4, 3), 1e-9)
+	assert.InDelta(t, 200.0, dualColumnWidth(200, 4, 1), 1e-9)
+	assert.InDelta(t, 200.0, dualColumnWidth(200, 4, 0), 1e-9)
+}
+
+func threePartDual() *ast.DualDialogue {
+	part := func(name string) *ast.Dialogue {
+		return &ast.Dialogue{
+			Character: name,
+			Lines:     []ast.DialogueLine{{Content: []ast.Inline{&ast.TextNode{Value: "Baskets for the needy."}}}},
+		}
+	}
+	return &ast.DualDialogue{Parts: []*ast.Dialogue{part("BETTY"), part("LUANNE"), part("CONNIE")}}
+}
+
+func TestDualDialogueThreeColumns(t *testing.T) {
+	r := NewRenderer(render.DefaultConfig()).(*pdfRenderer)
+	require.NoError(t, r.BeginDocument(&ast.Document{}, &bytes.Buffer{}))
+
+	dual := threePartDual()
+	require.NoError(t, r.BeginDualDialogue(dual))
+	require.True(t, r.inDualDialogue)
+
+	colW := dualColumnWidth(r.bodyW, pdfDualGap, 3)
+	for i, part := range dual.Parts {
+		require.NoError(t, r.BeginDialogue(part))
+		left, _, right, _ := r.pdf.GetMargins()
+		assert.InDelta(t, r.marginL+float64(i)*(colW+pdfDualGap), left, 1e-6, "column %d left edge", i)
+		assert.InDelta(t, colW, r.pageW-left-right, 1e-6, "column %d width", i)
+		require.NoError(t, r.EndDialogue(part))
+	}
+	require.NoError(t, r.EndDualDialogue(dual))
+	left, _, right, _ := r.pdf.GetMargins()
+	assert.Equal(t, r.marginL, left, "margins restored")
+	assert.Equal(t, r.marginR, right)
+}
+
+func TestCondensedDualDialogueThreeColumns(t *testing.T) {
+	r := NewCondensedRenderer(render.DefaultConfig()).(*condensedRenderer)
+	require.NoError(t, r.BeginDocument(&ast.Document{}, &bytes.Buffer{}))
+
+	dual := threePartDual()
+	require.NoError(t, r.BeginDualDialogue(dual))
+	require.True(t, r.inDualDialogue)
+
+	colW := dualColumnWidth(r.bodyW, condensedDualGap, 3)
+	for i, part := range dual.Parts {
+		require.NoError(t, r.BeginDialogue(part))
+		left, _, right, _ := r.pdf.GetMargins()
+		assert.InDelta(t, r.marginL+float64(i)*(colW+condensedDualGap), left, 1e-6, "column %d left edge", i)
+		assert.InDelta(t, colW, r.pageW-left-right, 1e-6, "column %d width", i)
+		require.NoError(t, r.EndDialogue(part))
+	}
+	require.NoError(t, r.EndDualDialogue(dual))
 }

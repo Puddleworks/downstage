@@ -20,8 +20,9 @@ func ComputeDocumentSymbols(doc *ast.Document, _ []*parser.ParseError) []protoco
 		case *ast.Section:
 			symbols = append(symbols, sectionSymbol(v))
 		case *ast.DualDialogue:
-			symbols = append(symbols, dialogueSymbol(v.Left))
-			symbols = append(symbols, dialogueSymbol(v.Right))
+			for _, part := range v.Parts {
+				symbols = append(symbols, dialogueSymbol(part))
+			}
 		case *ast.Dialogue:
 			symbols = append(symbols, dialogueSymbol(v))
 		case *ast.Song:
@@ -53,7 +54,7 @@ func sectionSymbol(s *ast.Section) protocol.DocumentSymbol {
 		case *ast.Song:
 			sym.Children = append(sym.Children, songSymbol(cv))
 		case *ast.DualDialogue:
-			for _, dialogue := range []*ast.Dialogue{cv.Left, cv.Right} {
+			for _, dialogue := range cv.Parts {
 				if dialogue == nil || seen[dialogue.Character] {
 					continue
 				}

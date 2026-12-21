@@ -101,8 +101,9 @@ func extractTokens(n ast.Node) []rawToken {
 		}
 
 	case *ast.DualDialogue:
-		tokens = append(tokens, extractTokens(v.Left)...)
-		tokens = append(tokens, extractTokens(v.Right)...)
+		for _, part := range v.Parts {
+			tokens = append(tokens, extractTokens(part)...)
+		}
 
 	case *ast.Dialogue:
 		r := v.NameRange()

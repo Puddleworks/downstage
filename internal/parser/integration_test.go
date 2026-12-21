@@ -291,12 +291,12 @@ func TestIntegrationDualDialogue(t *testing.T) {
 	assert.Len(t, duals, 2, "expected 2 dual dialogue blocks")
 
 	// First dual dialogue
-	assert.Equal(t, "BRICK", duals[0].Left.Character)
-	assert.Equal(t, "STEEL", duals[0].Right.Character)
+	assert.Equal(t, "BRICK", duals[0].Parts[0].Character)
+	assert.Equal(t, "STEEL", duals[0].Parts[1].Character)
 
 	// Second dual dialogue has parentheticals
-	assert.Equal(t, "(frustrated)", duals[1].Left.Parenthetical)
-	assert.Equal(t, "(calmly)", duals[1].Right.Parenthetical)
+	assert.Equal(t, "(frustrated)", duals[1].Parts[0].Parenthetical)
+	assert.Equal(t, "(calmly)", duals[1].Parts[1].Parenthetical)
 
 	// Scene 3 has a ^ without preceding dialogue — should be a regular dialogue
 	// (CHORUS ^ has no preceding dialogue in that scene context)

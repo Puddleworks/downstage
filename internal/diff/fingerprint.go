@@ -82,10 +82,10 @@ func fingerprintDialogue(d *ast.Dialogue, canonName func(string) string) string 
 
 func fingerprintDualDialogue(d *ast.DualDialogue, canonName func(string) string) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "dual|%s|%s",
-		fingerprintDialogue(d.Left, canonName),
-		fingerprintDialogue(d.Right, canonName),
-	)
+	h.Write([]byte("dual"))
+	for _, part := range d.Parts {
+		fmt.Fprintf(h, "|%s", fingerprintDialogue(part, canonName))
+	}
 	return hexSum(h)
 }
 

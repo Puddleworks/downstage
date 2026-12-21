@@ -93,11 +93,10 @@ func walkNode(nr NodeRenderer, doc *ast.Document, node ast.Node) error {
 		if err := nr.BeginDualDialogue(n); err != nil {
 			return err
 		}
-		if err := walkNode(nr, doc, n.Left); err != nil {
-			return err
-		}
-		if err := walkNode(nr, doc, n.Right); err != nil {
-			return err
+		for _, part := range n.Parts {
+			if err := walkNode(nr, doc, part); err != nil {
+				return err
+			}
 		}
 		return nr.EndDualDialogue(n)
 

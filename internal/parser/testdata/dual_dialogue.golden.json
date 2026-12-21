@@ -160,106 +160,108 @@
               "Number": "1",
               "Children": [
                 {
-                  "Left": {
-                    "Character": "BRICK",
-                    "Parenthetical": "",
-                    "Lines": [
-                      {
-                        "Content": [
-                          {
-                            "Value": "Screw retirement.",
-                            "Range": {
-                              "Start": {
-                                "Line": 13,
-                                "Column": 0,
-                                "Offset": 136
-                              },
-                              "End": {
-                                "Line": 13,
-                                "Column": 17,
-                                "Offset": 153
+                  "Parts": [
+                    {
+                      "Character": "BRICK",
+                      "Parenthetical": "",
+                      "Lines": [
+                        {
+                          "Content": [
+                            {
+                              "Value": "Screw retirement.",
+                              "Range": {
+                                "Start": {
+                                  "Line": 13,
+                                  "Column": 0,
+                                  "Offset": 136
+                                },
+                                "End": {
+                                  "Line": 13,
+                                  "Column": 17,
+                                  "Offset": 153
+                                }
                               }
                             }
-                          }
-                        ],
-                        "IsVerse": false,
-                        "Range": {
-                          "Start": {
-                            "Line": 13,
-                            "Column": 0,
-                            "Offset": 136
-                          },
-                          "End": {
-                            "Line": 13,
-                            "Column": 17,
-                            "Offset": 153
-                          }
-                        }
-                      }
-                    ],
-                    "Range": {
-                      "Start": {
-                        "Line": 12,
-                        "Column": 0,
-                        "Offset": 130
-                      },
-                      "End": {
-                        "Line": 13,
-                        "Column": 17,
-                        "Offset": 153
-                      }
-                    }
-                  },
-                  "Right": {
-                    "Character": "STEEL",
-                    "Parenthetical": "",
-                    "Lines": [
-                      {
-                        "Content": [
-                          {
-                            "Value": "Screw retirement.",
-                            "Range": {
-                              "Start": {
-                                "Line": 16,
-                                "Column": 0,
-                                "Offset": 163
-                              },
-                              "End": {
-                                "Line": 16,
-                                "Column": 17,
-                                "Offset": 180
-                              }
+                          ],
+                          "IsVerse": false,
+                          "Range": {
+                            "Start": {
+                              "Line": 13,
+                              "Column": 0,
+                              "Offset": 136
+                            },
+                            "End": {
+                              "Line": 13,
+                              "Column": 17,
+                              "Offset": 153
                             }
                           }
-                        ],
-                        "IsVerse": false,
-                        "Range": {
-                          "Start": {
-                            "Line": 16,
-                            "Column": 0,
-                            "Offset": 163
-                          },
-                          "End": {
-                            "Line": 16,
-                            "Column": 17,
-                            "Offset": 180
-                          }
+                        }
+                      ],
+                      "Range": {
+                        "Start": {
+                          "Line": 12,
+                          "Column": 0,
+                          "Offset": 130
+                        },
+                        "End": {
+                          "Line": 13,
+                          "Column": 17,
+                          "Offset": 153
                         }
                       }
-                    ],
-                    "Range": {
-                      "Start": {
-                        "Line": 15,
-                        "Column": 0,
-                        "Offset": 155
-                      },
-                      "End": {
-                        "Line": 16,
-                        "Column": 17,
-                        "Offset": 180
+                    },
+                    {
+                      "Character": "STEEL",
+                      "Parenthetical": "",
+                      "Lines": [
+                        {
+                          "Content": [
+                            {
+                              "Value": "Screw retirement.",
+                              "Range": {
+                                "Start": {
+                                  "Line": 16,
+                                  "Column": 0,
+                                  "Offset": 163
+                                },
+                                "End": {
+                                  "Line": 16,
+                                  "Column": 17,
+                                  "Offset": 180
+                                }
+                              }
+                            }
+                          ],
+                          "IsVerse": false,
+                          "Range": {
+                            "Start": {
+                              "Line": 16,
+                              "Column": 0,
+                              "Offset": 163
+                            },
+                            "End": {
+                              "Line": 16,
+                              "Column": 17,
+                              "Offset": 180
+                            }
+                          }
+                        }
+                      ],
+                      "Range": {
+                        "Start": {
+                          "Line": 15,
+                          "Column": 0,
+                          "Offset": 155
+                        },
+                        "End": {
+                          "Line": 16,
+                          "Column": 17,
+                          "Offset": 180
+                        }
                       }
                     }
-                  },
+                  ],
                   "Range": {
                     "Start": {
                       "Line": 12,

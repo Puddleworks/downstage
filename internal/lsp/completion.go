@@ -319,8 +319,9 @@ func documentCharacterNames(doc *ast.Document) []string {
 				add(v.Character)
 			}
 		case *ast.DualDialogue:
-			walkNode(v.Left)
-			walkNode(v.Right)
+			for _, part := range v.Parts {
+				walkNode(part)
+			}
 		case *ast.Section:
 			for _, child := range v.Children {
 				walkNode(child)

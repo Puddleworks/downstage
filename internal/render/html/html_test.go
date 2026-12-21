@@ -448,16 +448,18 @@ func TestRender_DualDialogue(t *testing.T) {
 	doc := &ast.Document{
 		Body: []ast.Node{
 			&ast.DualDialogue{
-				Left: &ast.Dialogue{
-					Character: "ALICE",
-					Lines: []ast.DialogueLine{
-						{Content: []ast.Inline{&ast.TextNode{Value: "Left side."}}},
+				Parts: []*ast.Dialogue{
+					{
+						Character: "ALICE",
+						Lines: []ast.DialogueLine{
+							{Content: []ast.Inline{&ast.TextNode{Value: "Left side."}}},
+						},
 					},
-				},
-				Right: &ast.Dialogue{
-					Character: "BOB",
-					Lines: []ast.DialogueLine{
-						{Content: []ast.Inline{&ast.TextNode{Value: "Right side."}}},
+					{
+						Character: "BOB",
+						Lines: []ast.DialogueLine{
+							{Content: []ast.Inline{&ast.TextNode{Value: "Right side."}}},
+						},
 					},
 				},
 			},
@@ -1345,4 +1347,27 @@ func TestRender_SongAcrossScenes(t *testing.T) {
 	end := "<p class=\"downstage-song-end\">"
 	assert.Equal(t, 1, strings.Count(out, end), "only the last part ends the song")
 	assert.Less(t, strings.Index(out, "Second part."), strings.Index(out, end))
+}
+
+func TestRender_DualDialogueThreeParts(t *testing.T) {
+	part := func(name, text string) *ast.Dialogue {
+		return &ast.Dialogue{
+			Character: name,
+			Lines:     []ast.DialogueLine{{Content: []ast.Inline{&ast.TextNode{Value: text}}}},
+		}
+	}
+	doc := &ast.Document{
+		Body: []ast.Node{
+			&ast.DualDialogue{Parts: []*ast.Dialogue{
+				part("BETTY", "One."),
+				part("LUANNE", "Two."),
+				part("CONNIE", "Three."),
+			}},
+		},
+	}
+	out := renderHTML(t, doc)
+
+	dualBlock := extractBlock(t, out, "<div class=\"downstage-dual-dialogue\">", "</div>")
+	assert.Equal(t, 3, strings.Count(dualBlock, "<div class=\"downstage-dialogue\">"))
+	assert.Less(t, strings.Index(dualBlock, "LUANNE"), strings.Index(dualBlock, "CONNIE"))
 }

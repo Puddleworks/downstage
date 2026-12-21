@@ -374,10 +374,10 @@ Screw retirement.`
 
 	dual, ok := play.Children[0].(*ast.DualDialogue)
 	require.True(t, ok, "expected DualDialogue node")
-	assert.Equal(t, "BRICK", dual.Left.Character)
-	assert.Equal(t, "STEEL", dual.Right.Character)
-	assert.Len(t, dual.Left.Lines, 1)
-	assert.Len(t, dual.Right.Lines, 1)
+	assert.Equal(t, "BRICK", dual.Parts[0].Character)
+	assert.Equal(t, "STEEL", dual.Parts[1].Character)
+	assert.Len(t, dual.Parts[0].Lines, 1)
+	assert.Len(t, dual.Parts[1].Lines, 1)
 }
 
 func TestDualDialogueWithParenthetical(t *testing.T) {
@@ -401,8 +401,8 @@ Screw retirement.`
 
 	dual, ok := play.Children[0].(*ast.DualDialogue)
 	require.True(t, ok, "expected DualDialogue node")
-	assert.Equal(t, "(angry)", dual.Left.Parenthetical)
-	assert.Equal(t, "(calmly)", dual.Right.Parenthetical)
+	assert.Equal(t, "(angry)", dual.Parts[0].Parenthetical)
+	assert.Equal(t, "(calmly)", dual.Parts[1].Parenthetical)
 }
 
 func TestDualDialogueForcedCharacter(t *testing.T) {
@@ -424,10 +424,10 @@ Hello.`
 
 	dual, ok := play.Children[0].(*ast.DualDialogue)
 	require.True(t, ok, "expected DualDialogue node")
-	assert.Equal(t, "BRICK", dual.Left.Character)
-	assert.False(t, dual.Left.Forced)
-	assert.Equal(t, "narrator", dual.Right.Character)
-	assert.True(t, dual.Right.Forced, "`@` prefix on a dual-dialogue cue should mark it forced")
+	assert.Equal(t, "BRICK", dual.Parts[0].Character)
+	assert.False(t, dual.Parts[0].Forced)
+	assert.Equal(t, "narrator", dual.Parts[1].Character)
+	assert.True(t, dual.Parts[1].Forced, "`@` prefix on a dual-dialogue cue should mark it forced")
 }
 
 func TestDualDialogueInScene(t *testing.T) {
@@ -461,8 +461,8 @@ Hello.`
 
 	dual, ok := scene.Children[0].(*ast.DualDialogue)
 	require.True(t, ok, "expected DualDialogue node in scene")
-	assert.Equal(t, "BRICK", dual.Left.Character)
-	assert.Equal(t, "STEEL", dual.Right.Character)
+	assert.Equal(t, "BRICK", dual.Parts[0].Character)
+	assert.Equal(t, "STEEL", dual.Parts[1].Character)
 }
 
 func TestDualDialogueWithoutPreviousDialogueBecomesStandalone(t *testing.T) {
@@ -1546,4 +1546,128 @@ type visitFunc func(ast.Node)
 func (f visitFunc) Visit(n ast.Node) ast.Visitor {
 	f(n)
 	return f
+}
+
+func dualsIn(doc *ast.Document) []*ast.DualDialogue {
+	var duals []*ast.DualDialogue
+	ast.Walk(visitFunc(func(n ast.Node) {
+		if d, ok := n.(*ast.DualDialogue); ok {
+			duals = append(duals, d)
+		}
+	}), doc)
+	return duals
+}
+
+func TestDualDialogueThreeParts(t *testing.T) {
+	input := `# Play
+
+## ACT I
+
+### SCENE 1
+
+BETTY
+  Baskets for the needy
+
+LUANNE ^
+  Baskets for the poor
+
+CONNIE ^
+  Food enough for twenty
+
+BOB
+Spoken after.`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	duals := dualsIn(doc)
+	require.Len(t, duals, 1)
+	dual := duals[0]
+	require.Len(t, dual.Parts, 3)
+	assert.Equal(t, "BETTY", dual.Parts[0].Character)
+	assert.Equal(t, "LUANNE", dual.Parts[1].Character)
+	assert.Equal(t, "CONNIE", dual.Parts[2].Character)
+	assert.Equal(t, dual.Parts[0].Range.Start, dual.Range.Start)
+	assert.Equal(t, dual.Parts[2].Range.End, dual.Range.End)
+
+	scene := doc.Body[0].(*ast.Section).Children[0].(*ast.Section).Children[0].(*ast.Section)
+	require.Len(t, scene.Children, 2, "the passage and the dialogue after it")
+	assert.Same(t, dual, scene.Children[0])
+	_, ok := scene.Children[1].(*ast.Dialogue)
+	assert.True(t, ok)
+}
+
+func TestDualDialogueFourPartsInSong(t *testing.T) {
+	input := `# Play
+
+SONG 1: Round
+
+A
+  One
+
+B ^
+  Two
+
+C ^
+  Three
+
+D ^
+  Four
+
+SONG END`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	duals := dualsIn(doc)
+	require.Len(t, duals, 1)
+	require.Len(t, duals[0].Parts, 4)
+	assert.Equal(t, "D", duals[0].Parts[3].Character)
+}
+
+func TestDualDialogueTwoPassagesInARow(t *testing.T) {
+	input := `# Play
+
+A
+One
+
+B ^
+Two
+
+C
+Three
+
+D ^
+Four`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	duals := dualsIn(doc)
+	require.Len(t, duals, 2, "a cue without ^ starts a new passage")
+	assert.Len(t, duals[0].Parts, 2)
+	assert.Len(t, duals[1].Parts, 2)
+	assert.Equal(t, "C", duals[1].Parts[0].Character)
+}
+
+func TestDualDialogueAfterDirectionStaysStandalone(t *testing.T) {
+	input := `# Play
+
+A
+One
+
+B ^
+Two
+
+> A pause.
+
+C ^
+Three`
+
+	doc, errs := Parse([]byte(input))
+	require.Empty(t, errs)
+
+	duals := dualsIn(doc)
+	require.Len(t, duals, 1)
+	assert.Len(t, duals[0].Parts, 2, "a direction ends the passage")
 }

@@ -243,9 +243,33 @@ func markContinuation(node ast.Node, prev token.Type, hadBlanks bool) token.Type
 	}
 }
 
-// makeDualDialogue checks if the parser just produced a dual-dialogue right-side
-// dialogue. If so, it pairs the last two nodes in the slice into a DualDialogue.
-// Returns the updated slice.
+// joinDual joins a ^-marked dialogue (last) to the node before it (prev):
+// a dialogue becomes the first part of a new DualDialogue, and a DualDialogue
+// gains another part. It returns nil when prev cannot take a part, and the
+// ^-marked dialogue stays ordinary dialogue.
+func joinDual(prev, last ast.Node) *ast.DualDialogue {
+	next, ok := last.(*ast.Dialogue)
+	if !ok {
+		return nil
+	}
+	switch v := prev.(type) {
+	case *ast.Dialogue:
+		return &ast.DualDialogue{
+			Parts: []*ast.Dialogue{v, next},
+			Range: token.Range{Start: v.Range.Start, End: next.Range.End},
+		}
+	case *ast.DualDialogue:
+		v.Parts = append(v.Parts, next)
+		v.Range.End = next.Range.End
+		return v
+	default:
+		return nil
+	}
+}
+
+// makeDualDialogue checks if the parser just produced a ^-marked dialogue. If
+// so, it joins the last two nodes in the slice into a DualDialogue. Returns the
+// updated slice.
 func (p *parser) makeDualDialogue(nodes []ast.Node) []ast.Node {
 	if !p.pendingDual {
 		return nodes
@@ -256,29 +280,15 @@ func (p *parser) makeDualDialogue(nodes []ast.Node) []ast.Node {
 	if n < 2 {
 		return nodes
 	}
-
-	right, ok := nodes[n-1].(*ast.Dialogue)
-	if !ok {
+	dual := joinDual(nodes[n-2], nodes[n-1])
+	if dual == nil {
 		return nodes
-	}
-	left, ok := nodes[n-2].(*ast.Dialogue)
-	if !ok {
-		return nodes
-	}
-
-	dual := &ast.DualDialogue{
-		Left:  left,
-		Right: right,
-		Range: token.Range{
-			Start: left.Range.Start,
-			End:   right.Range.End,
-		},
 	}
 	nodes[n-2] = dual
 	return nodes[:n-1]
 }
 
-// maybeDualDialogueSection wraps the last two children of a Section into a
+// maybeDualDialogueSection joins the last two children of a Section into a
 // DualDialogue if the parser just processed a DualDialogueChar token.
 func (p *parser) maybeDualDialogueSection(section *ast.Section) {
 	if !p.pendingDual {
@@ -290,25 +300,20 @@ func (p *parser) maybeDualDialogueSection(section *ast.Section) {
 	if n < 2 {
 		return
 	}
-
-	right, ok := section.Children[n-1].(*ast.Dialogue)
-	if !ok {
+	prev := section.Children[n-2]
+	var parts int
+	if d, ok := prev.(*ast.DualDialogue); ok {
+		parts = len(d.Parts)
+	}
+	dual := joinDual(prev, section.Children[n-1])
+	if dual == nil {
 		return
 	}
-	left, ok := section.Children[n-2].(*ast.Dialogue)
-	if !ok {
-		return
+	if !section.WrapLastTwoChildren(dual) && parts > 0 {
+		// The two were not adjacent; undo the part joinDual added.
+		dual.Parts = dual.Parts[:parts]
+		dual.Range.End = dual.Parts[parts-1].Range.End
 	}
-
-	dual := &ast.DualDialogue{
-		Left:  left,
-		Right: right,
-		Range: token.Range{
-			Start: left.Range.Start,
-			End:   right.Range.End,
-		},
-	}
-	section.WrapLastTwoChildren(dual)
 }
 
 func (p *parser) parseBodyElement() ast.Node {

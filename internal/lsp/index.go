@@ -200,11 +200,12 @@ func newDocumentIndex(doc *ast.Document) *documentIndex {
 		case *ast.DualDialogue:
 			container := innerContainer(currentTopLevel, currentAct, currentScene)
 			recordBreak(container, v.Range.Start.Line)
-			walkNode(v.Left, currentTopLevel, currentAct, currentScene)
-			if v.Right != nil {
-				recordBreak(container, v.Right.Range.Start.Line)
+			for i, part := range v.Parts {
+				if i > 0 && part != nil {
+					recordBreak(container, part.Range.Start.Line)
+				}
+				walkNode(part, currentTopLevel, currentAct, currentScene)
 			}
-			walkNode(v.Right, currentTopLevel, currentAct, currentScene)
 			recordBreak(container, v.Range.End.Line)
 		case *ast.StageDirection:
 			recordBreak(innerContainer(currentTopLevel, currentAct, currentScene), v.Range.Start.Line)
