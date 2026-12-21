@@ -249,6 +249,25 @@ Presets: `slow` (110 wpm), `standard` (130 wpm, default), `conversational`
 not contribute to the runtime estimate. Treat the output as a rough guide,
 not a prediction.
 
+## Using Downstage from Go
+
+Other Go programs can read `.ds` files with the same parser the CLI uses,
+through the `pkg/downstage` package:
+
+```go
+import "github.com/jscaltreto/downstage/pkg/downstage"
+
+doc, errs := downstage.Parse(src)
+for _, e := range errs {
+	fmt.Println(e) // non-fatal; doc is still returned
+}
+downstage.Walk(visitor, doc)
+```
+
+Nodes are told apart with a type switch (`*downstage.Section`,
+`*downstage.Dialogue`, `*downstage.Song`, ...), and each carries its source
+range. Everything else under `internal/` remains private.
+
 ## Editor Setup
 
 ### Neovim (0.11+)
